@@ -1,0 +1,64 @@
+@baseUrl = http://127.0.0.1:3000
+
+### Status do servidor
+GET {{baseUrl}}/health
+
+### Cadastrar Pessoa Física
+# @name createPf
+POST {{baseUrl}}/clientes/pf
+Content-Type: application/json
+
+{
+  "nome_completo": "Ana de Teste",
+  "idade": 30,
+  "renda_mensal": "4500.00",
+  "celular": "11900000001",
+  "email": "ana.teste@example.com",
+  "categoria": "basica",
+  "saldo": "2500.00"
+}
+
+### Cadastrar Pessoa Jurídica
+# @name createPj
+POST {{baseUrl}}/clientes/pj
+Content-Type: application/json
+
+{
+  "razao_social": "Empresa de Teste Ltda",
+  "cnpj": "00000000000200",
+  "faturamento_mensal": "25000.00",
+  "celular": "11900000002",
+  "email": "empresa.teste@example.com",
+  "categoria": "empresarial",
+  "saldo": "12000.00"
+}
+
+### Listar pessoas físicas
+GET {{baseUrl}}/clientes/pf
+
+### Listar pessoas jurídicas
+GET {{baseUrl}}/clientes/pj
+
+### Saque PF acima do limite. Execute após createPf. Esperado 422
+POST {{baseUrl}}/clientes/pf/{{createPf.response.body.$.data.id}}/saques
+Content-Type: application/json
+
+{"valor": "1500.25"}
+
+### Saque PF permitido. Execute após createPf. Esperado 201
+POST {{baseUrl}}/clientes/pf/{{createPf.response.body.$.data.id}}/saques
+Content-Type: application/json
+
+{"valor": "125.50"}
+
+### Mesmo valor aceito para PJ. Execute após createPj. Esperado 201
+POST {{baseUrl}}/clientes/pj/{{createPj.response.body.$.data.id}}/saques
+Content-Type: application/json
+
+{"valor": "1500.25"}
+
+### Extrato PF
+GET {{baseUrl}}/clientes/pf/{{createPf.response.body.$.data.id}}/extrato
+
+### Extrato PJ
+GET {{baseUrl}}/clientes/pj/{{createPj.response.body.$.data.id}}/extrato
